@@ -29,7 +29,6 @@ Scripts are standalone and grouped by area:
 
 ```text
 exchange/    Exchange Online (ExchangeOnlineManagement, Security & Compliance)
-security/    Entra ID / Microsoft Graph user operations
 audit/       Windows event logs (WinRM / Event Log RPC) and OneDrive search (Graph)
 sharepoint/  SharePoint Online via Microsoft Graph
 tools/       Local endpoint repair and utilities
@@ -105,12 +104,6 @@ There is no shared configuration file; each script takes parameters (see `Get-He
 | [Set-CatchAllMailbox](exchange/Set-CatchAllMailbox.ps1) | Catch-all for one or more domains: InternalRelay, a dynamic exception group covering every mail-enabled recipient type (users, shared mailboxes, groups, contacts) and a transport rule, so only mail to unknown addresses is redirected. Supports `-WhatIf`. |
 | [Remove-Email](exchange/Remove-Email.ps1) | Search & Purge of a specific message across all mailboxes through Compliance Search. Shows the hit count, asks before purging, waits for the purge to finish and reports the result (soft delete, 10 items per mailbox per run). |
 
-### Security
-
-| Script | What it does |
-|---|---|
-| [Set-M365Passwords](security/Set-M365Passwords.ps1) | Bulk password reset by domain, with memorable passwords, throttling and a CSV of results. |
-
 ### Audit
 
 | Script | What it does |
@@ -132,7 +125,6 @@ There is no shared configuration file; each script takes parameters (see `Get-He
 | [Reset-Teams](tools/Reset-Teams.ps1) | Removes every trace of Teams (new, classic, Machine-Wide Installer, Outlook add-in, caches) and reinstalls the new client. First run writes a plan, second run applies it. Custom backgrounds are saved first. |
 | [Reset-NewOutlook](tools/Reset-NewOutlook.ps1) | Same plan-then-apply removal and reinstall for the new Outlook (olk). |
 | [Reset-OfficeTenantCache](tools/Reset-OfficeTenantCache.ps1) | Clears the user's Office, OneDrive and WAM identity cache when apps keep signing in to an old tenant after a migration. Office stays installed; Outlook data folders containing PST files are skipped. |
-| [Install-Visio](tools/Install-Visio.ps1) | Installs Visio matching the installed Office bitness. Fetches the Office Deployment Tool from four sources and verifies the Microsoft signature before running it. |
 | [Show-DiskUsage](tools/Show-DiskUsage.ps1) | TreeSize-style viewer with no install. Reports physical allocated size, so compression, sparse files, hard links and cloud-only OneDrive files are counted correctly. |
 | [Fix-KeyboardLayout](tools/Fix-KeyboardLayout.ps1) | Forces the ABNT2 layout on English Windows and disables the Alt+Shift and Ctrl+Shift switch hotkeys. |
 
@@ -149,12 +141,11 @@ for `Import-GPO` or GPMC import. See [gpo/README.md](gpo/README.md) before impor
 | **Simulates by default.** Apply with `$global:APPLY = $true; .\script.ps1` | Reset-Teams, Reset-NewOutlook, Enable-SharedSentItemsCopy |
 | **Simulates by default.** Apply with `-Execute` | Sync-SharePointDeletion |
 | **Supports `-WhatIf`** | Set-CatchAllMailbox, Reset-OfficeTenantCache, Sync-SharePointDeletion |
-| **Asks for confirmation** before changing anything | Remove-CorruptInboxRules (preview with `-DryRun`), Remove-Email, Set-M365Passwords, Manage-ArchiveAutoExpand, Manage-SharedMailbox |
-| **Applies immediately, no preview** | Fix-KeyboardLayout, Install-Visio |
+| **Asks for confirmation** before changing anything | Remove-CorruptInboxRules (preview with `-DryRun`), Remove-Email, Manage-ArchiveAutoExpand, Manage-SharedMailbox |
+| **Applies immediately, no preview** | Fix-KeyboardLayout |
 | **Read-only** | Every other script |
 
 - **Bulk deletes:** `Remove-Email` purges the message from every mailbox (soft delete: only an admin can recover it, from Recoverable Items). `Sync-SharePointDeletion` deletes files in bulk; they go to the site recycle bin.
-- `Set-M365Passwords` writes passwords to a plain-text CSV.
 - Exchange scripts take the admin UPN as a parameter or prompt for it. Remove-CorruptInboxRules and Enable-SharedSentItemsCopy need an existing `Connect-ExchangeOnline` session; Remove-Email signs in through `Connect-IPPSSession`. Several need an active PIM role (Exchange Recipient Administrator); without it, Exchange reports existing mailboxes as not found.
 
 ## Limitations
